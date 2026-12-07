@@ -115,9 +115,11 @@ button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible) {
   padding: 4px;
   margin: -4px;
   overflow: auto;
-  scrollbar-color: #b6bed6 transparent;
-  scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
+#name-list::-webkit-scrollbar { width: 7px; }
+#name-list::-webkit-scrollbar-track { background: #edf0f7; border-radius: 6px; }
+#name-list::-webkit-scrollbar-thumb { background: #b5bed8; border-radius: 6px; }
 .name-option {
   position: relative;
   display: flex;
@@ -390,7 +392,7 @@ button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible) {
 
 @media (max-width: 470px) {
   .preview-foot { padding: 12px; }
-  .share-button { gap: 5px; padding-inline: 8px; max-width: 113px; }
+  .share-button { gap: 5px; padding-inline: 9px; white-space: nowrap; }
   .share-button svg { width: 16px; }
   .label { font-size: .69rem; }
   .name-option { gap: 7px; padding: 6px 5px; font-size: .79rem; }
