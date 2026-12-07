@@ -22,8 +22,16 @@ const layouts = [
   { id: 'separate', label: 'Separate legal line' }
 ];
 
+const colors = [
+  { id: 'ultramarine', label: 'Ultramarine', hex: '#28369E' },
+  { id: 'coral', label: 'Coral', hex: '#BE463D' },
+  { id: 'orange', label: 'Orange', hex: '#FF2900' }
+];
+
+const picker = document.getElementById('picker');
 const nameList = document.getElementById('name-list');
 const layoutList = document.getElementById('layout-list');
+const colorList = document.getElementById('color-list');
 const preview = document.getElementById('preview');
 const previewSuffix = preview.querySelector('.lockup-suffix');
 const chosenName = document.getElementById('chosen-name');
@@ -42,11 +50,12 @@ function readSelection() {
   const params = new URLSearchParams(location.search);
   return {
     name: names.find(({ id }) => id === params.get('name')) ?? names[0],
-    layout: layouts.find(({ id }) => id === params.get('layout')) ?? layouts[0]
+    layout: layouts.find(({ id }) => id === params.get('layout')) ?? layouts[0],
+    color: colors.find(({ id }) => id === params.get('color')) ?? colors[0]
   };
 }
 
-let { name, layout } = readSelection();
+let { name, layout, color } = readSelection();
 
 function legalName(option) {
   return `OptimizR ${option.addition} GmbH`;
@@ -60,6 +69,7 @@ function selectionUrl() {
   const url = new URL(location.href);
   url.searchParams.set('name', name.id);
   url.searchParams.set('layout', layout.id);
+  url.searchParams.set('color', color.id);
   return url;
 }
 
@@ -96,7 +106,26 @@ const layoutItems = layouts.map(placement => {
   return { placement, button, suffix };
 });
 
+const colorItems = colors.map(option => {
+  const label = element('label', 'color-option');
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'name-color';
+  radio.value = option.id;
+  radio.addEventListener('change', () => {
+    color = option;
+    updateSelection();
+  });
+  const swatch = element('span', 'color-swatch');
+  swatch.style.backgroundColor = option.hex;
+  swatch.setAttribute('aria-hidden', 'true');
+  label.append(radio, swatch, element('span', 'color-label', option.label));
+  colorList.append(label);
+  return { option, radio };
+});
+
 function render() {
+  picker.style.setProperty('--name-color', color.hex);
   preview.dataset.layout = layout.id;
   previewSuffix.textContent = suffixText(name, layout);
   chosenName.textContent = legalName(name);
@@ -106,6 +135,9 @@ function render() {
   layoutItems.forEach(({ placement, button, suffix }) => {
     button.setAttribute('aria-pressed', String(placement === layout));
     suffix.textContent = suffixText(name, placement);
+  });
+  colorItems.forEach(({ option, radio }) => {
+    radio.checked = option === color;
   });
   copyStatus.textContent = '';
 }
@@ -139,7 +171,7 @@ copyButton.addEventListener('click', async () => {
 });
 
 window.addEventListener('popstate', () => {
-  ({ name, layout } = readSelection());
+  ({ name, layout, color } = readSelection());
   render();
   revealSelectedName();
 });
