@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f3f9">
+  <meta name="description" content="Compare company names and see how each fits with the OptimizR logo.">
+  <title>OptimizR Name Picker</title>
+  <link rel="icon" href="./optimizr.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#picker">Skip to name picker</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <img class="masthead-mark" src="./optimizr.svg" alt="OptimizR">
+    </div>
+  </header>
+  <main class="wrap" id="picker" tabindex="-1">
+    <div class="intro">
+      <h1>Company name picker</h1>
+      <p>Choose a company name and see how it fits with the OptimizR logo.</p>
+    </div>
+    <noscript><p class="notice">Enable JavaScript to try the names and placements.</p></noscript>
+    <div class="workspace">
+      <section class="names" aria-labelledby="name-heading">
+        <fieldset id="name-options">
+          <legend id="name-heading">Company name</legend>
+          <div id="name-list"></div>
+        </fieldset>
+      </section>
+      <section class="preview-panel" aria-label="Logo preview">
+        <div class="preview-canvas">
+          <span class="corner top-left" aria-hidden="true"></span>
+          <span class="corner top-right" aria-hidden="true"></span>
+          <span class="corner bottom-left" aria-hidden="true"></span>
+          <span class="corner bottom-right" aria-hidden="true"></span>
+          <figure id="preview" class="lockup" data-layout="stacked" aria-hidden="true">
+            <span class="mark-wrap"><img class="logo-mark" src="./optimizr.svg" alt=""></span>
+            <span class="lockup-suffix">Automation GmbH</span>
+          </figure>
+        </div>
+        <div class="preview-foot">
+          <div class="selection-name">
+            <span class="label">Selected company name</span>
+            <p id="chosen-name" aria-live="polite" aria-atomic="true">OptimizR Automation GmbH</p>
+          </div>
+          <div class="share">
+            <button type="button" class="share-button" id="copy-link" aria-label="Copy selection link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l4-4a4 4 0 0 0-5.7-5.7l-2.2 2.2m2.2 4.5a4 4 0 0 0-5.7 0l-4 4a4 4 0 0 0 5.7 5.7l2.2-2.2"/></svg>
+              <span>Copy link</span>
+            </button>
+            <p id="copy-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="placements" aria-labelledby="layout-heading">
+        <h2 id="layout-heading">Name placement</h2>
+        <div id="layout-list" role="group" aria-labelledby="layout-heading"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
