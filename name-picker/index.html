@@ -45,6 +45,16 @@
           <fieldset id="color-options">
             <legend>Name text color</legend>
             <div id="color-list"></div>
+            <div id="custom-color-controls" hidden>
+              <div class="custom-color-inputs">
+                <input type="color" id="custom-color-picker" value="#28369e" aria-label="Choose custom color">
+                <label for="custom-color-hex">Hex</label>
+                <input type="text" id="custom-color-hex" value="#28369E" placeholder="#28369E" maxlength="7"
+                  autocomplete="off" autocapitalize="off" spellcheck="false"
+                  aria-label="Hex color code" aria-describedby="custom-color-error">
+              </div>
+              <p id="custom-color-error" aria-live="polite"></p>
+            </div>
           </fieldset>
         </div>
         <div class="preview-foot">

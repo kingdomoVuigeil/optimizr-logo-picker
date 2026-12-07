@@ -22,16 +22,23 @@ const layouts = [
   { id: 'separate', label: 'Separate legal line' }
 ];
 
+const customColor = { id: 'custom', label: 'Custom' };
 const colors = [
   { id: 'ultramarine', label: 'Ultramarine', hex: '#28369E' },
   { id: 'coral', label: 'Coral', hex: '#BE463D' },
-  { id: 'orange', label: 'Orange', hex: '#FF2900' }
+  { id: 'orange', label: 'Orange', hex: '#FF2900' },
+  { id: 'grey', label: 'Grey', hex: '#666666' },
+  customColor
 ];
 
 const picker = document.getElementById('picker');
 const nameList = document.getElementById('name-list');
 const layoutList = document.getElementById('layout-list');
 const colorList = document.getElementById('color-list');
+const customControls = document.getElementById('custom-color-controls');
+const customPicker = document.getElementById('custom-color-picker');
+const customHexInput = document.getElementById('custom-color-hex');
+const customError = document.getElementById('custom-color-error');
 const preview = document.getElementById('preview');
 const previewSuffix = preview.querySelector('.lockup-suffix');
 const chosenName = document.getElementById('chosen-name');
@@ -46,16 +53,22 @@ function element(tag, className, text) {
   return node;
 }
 
+function normalizeHex(value) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(value?.trim() ?? '');
+  return match ? '#' + match[1].toUpperCase() : null;
+}
+
 function readSelection() {
   const params = new URLSearchParams(location.search);
   return {
     name: names.find(({ id }) => id === params.get('name')) ?? names[0],
     layout: layouts.find(({ id }) => id === params.get('layout')) ?? layouts[0],
-    color: colors.find(({ id }) => id === params.get('color')) ?? colors[0]
+    color: colors.find(({ id }) => id === params.get('color')) ?? colors[0],
+    customHex: normalizeHex(params.get('hex')) ?? colors[0].hex
   };
 }
 
-let { name, layout, color } = readSelection();
+let { name, layout, color, customHex } = readSelection();
 
 function legalName(option) {
   return `OptimizR ${option.addition} GmbH`;
@@ -70,6 +83,11 @@ function selectionUrl() {
   url.searchParams.set('name', name.id);
   url.searchParams.set('layout', layout.id);
   url.searchParams.set('color', color.id);
+  if (color === customColor) {
+    url.searchParams.set('hex', customHex.slice(1));
+  } else {
+    url.searchParams.delete('hex');
+  }
   return url;
 }
 
@@ -117,15 +135,33 @@ const colorItems = colors.map(option => {
     updateSelection();
   });
   const swatch = element('span', 'color-swatch');
-  swatch.style.backgroundColor = option.hex;
+  swatch.style.backgroundColor = option.hex ?? 'var(--custom-swatch)';
   swatch.setAttribute('aria-hidden', 'true');
   label.append(radio, swatch, element('span', 'color-label', option.label));
   colorList.append(label);
   return { option, radio };
 });
 
+function renderColorPreview() {
+  picker.style.setProperty('--name-color', color.hex ?? customHex);
+  picker.style.setProperty('--custom-swatch', customHex);
+}
+
+function setHexError(message) {
+  customError.textContent = message;
+  if (message) {
+    customHexInput.setAttribute('aria-invalid', 'true');
+  } else {
+    customHexInput.removeAttribute('aria-invalid');
+  }
+}
+
 function render() {
-  picker.style.setProperty('--name-color', color.hex);
+  renderColorPreview();
+  customControls.hidden = color !== customColor;
+  customPicker.value = customHex.toLowerCase();
+  customHexInput.value = customHex;
+  setHexError('');
   preview.dataset.layout = layout.id;
   previewSuffix.textContent = suffixText(name, layout);
   chosenName.textContent = legalName(name);
@@ -146,6 +182,49 @@ function updateSelection() {
   history.replaceState(null, '', selectionUrl());
   render();
 }
+
+function previewCustomColor(hex) {
+  customHex = hex;
+  renderColorPreview();
+  setHexError('');
+  copyStatus.textContent = '';
+}
+
+customPicker.addEventListener('input', () => {
+  previewCustomColor(customPicker.value.toUpperCase());
+  customHexInput.value = customHex;
+});
+
+customPicker.addEventListener('change', () => {
+  customHex = customPicker.value.toUpperCase();
+  updateSelection();
+});
+
+customHexInput.addEventListener('input', () => {
+  const hex = normalizeHex(customHexInput.value);
+  if (hex) {
+    previewCustomColor(hex);
+    customPicker.value = hex.toLowerCase();
+  }
+});
+
+function commitCustomHex() {
+  const hex = normalizeHex(customHexInput.value);
+  if (!hex) {
+    setHexError('Enter a six-digit hex color, such as #28369E.');
+    return;
+  }
+  customHex = hex;
+  updateSelection();
+}
+
+customHexInput.addEventListener('change', commitCustomHex);
+customHexInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    commitCustomHex();
+  }
+});
 
 function revealSelectedName() {
   const selected = nameList.querySelector(':checked').closest('label');
@@ -171,7 +250,7 @@ copyButton.addEventListener('click', async () => {
 });
 
 window.addEventListener('popstate', () => {
-  ({ name, layout, color } = readSelection());
+  ({ name, layout, color, customHex } = readSelection());
   render();
   revealSelectedName();
 });

@@ -21,7 +21,8 @@ h1, h2, p, figure { margin: 0; }
 button, input { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button, .name-option, .color-option { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible), .color-option:has(input:focus-visible) {
+button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible), .color-option:has(input:focus-visible),
+.custom-color-inputs input:focus-visible {
   outline: 3px solid #5465d4;
   outline-offset: 3px;
 }
@@ -287,6 +288,46 @@ button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible), .c
   border-radius: 50%;
 }
 
+#custom-color-controls { margin-top: 8px; }
+.custom-color-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.custom-color-inputs input {
+  height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--white);
+}
+.custom-color-inputs label {
+  color: var(--muted);
+  font-size: .79rem;
+  font-weight: 650;
+}
+#custom-color-picker {
+  width: 43px;
+  padding: 3px;
+  cursor: pointer;
+}
+#custom-color-picker::-webkit-color-swatch-wrapper { padding: 0; }
+#custom-color-picker::-webkit-color-swatch { border: 0; border-radius: 4px; }
+#custom-color-picker::-moz-color-swatch { border: 0; border-radius: 4px; }
+#custom-color-hex {
+  width: 10ch;
+  min-width: 0;
+  color: var(--ink);
+  font: 1rem ui-monospace, monospace;
+}
+#custom-color-hex[aria-invalid="true"] { border-color: #a32622; }
+#custom-color-error:not(:empty) {
+  margin-top: 5px;
+  color: #962925;
+  font-size: .76rem;
+  line-height: 1.35;
+}
+
 .preview-foot {
   display: flex;
   align-items: center;
@@ -430,6 +471,9 @@ button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible), .c
 }
 
 @media (max-width: 730px) and (min-height: 620px) {
+  .workspace { --name-control-clearance: 182px; }
+  .workspace:has(#custom-color-controls:not([hidden])) { --editor-clearance: 45px; }
+  .workspace:has(#custom-color-error:not(:empty)) { --editor-clearance: 80px; }
   .preview-panel {
     position: sticky;
     top: 8px;
@@ -438,10 +482,13 @@ button:focus-visible, a:focus-visible, .name-option:has(input:focus-visible), .c
     box-shadow: 0 4px 12px #25315b0d;
   }
   .preview-canvas { min-height: clamp(116px, 19svh, 151px); }
-  .name-option input, .layout-card { scroll-margin-top: calc(clamp(116px, 19svh, 151px) + 182px); }
+  .name-option input, .layout-card {
+    scroll-margin-top: calc(clamp(116px, 19svh, 151px) + var(--name-control-clearance) + var(--editor-clearance, 0px));
+  }
 }
 
 @media (max-width: 470px) {
+  .workspace { --name-control-clearance: 224px; }
   .preview-foot { padding: 12px; }
   .color-controls { padding-inline: 12px; }
   .color-option { gap: 5px; min-height: 34px; padding-inline: 7px; }
